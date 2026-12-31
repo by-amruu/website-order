@@ -21,7 +21,11 @@ function orderRemaining(o: OrderRow): number {
 }
 
 function isActiveProject(o: OrderRow): boolean {
-  return o.statusPengerjaan !== 'Selesai' && o.statusPengerjaan !== 'Batal'
+  return (
+    o.statusPengerjaan === 'On-going' ||
+    o.statusPengerjaan === 'Revisi' ||
+    o.statusPengerjaan === 'Menunggu Pembayaran'
+  )
 }
 
 export function extractAvailableYears(rows: OrderRow[], currentYear: string): string[] {
