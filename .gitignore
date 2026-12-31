@@ -29,3 +29,8 @@ dist-ssr
 # Cloudflare Wrangler local state
 .wrangler/
 .dev.vars
+
+# Internal docs / notes (jangan dipublikasikan)
+docs/
+*.md
+!README.md

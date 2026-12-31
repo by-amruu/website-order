@@ -1,51 +1,32 @@
-# Website Rekap Pesanan Desain Freelance
+# Rekap Pesanan
 
-Aplikasi web pribadi untuk merekap pesanan desain freelance, memantau status pembayaran (DP/Lunas/Piutang), deadline, serta ringkasan omzet dan kas.
+Aplikasi web pribadi untuk mencatat pesanan dan pembayaran.
 
 ## Tech Stack
 
-- **Frontend:** Vue 3, Vite, TypeScript, Vue Router, Pinia, Tailwind CSS, Naive UI
+- **Frontend:** Vue 3, Vite, TypeScript, Tailwind CSS
 - **Backend / API:** Cloudflare Pages Functions + Hono
-- **Database:** Cloudflare D1 (SQLite) + Drizzle ORM & Drizzle Kit
-- **Zona Waktu & Mata Uang:** `Asia/Jakarta` (WIB), integer Rupiah (IDR)
-
-## Struktur Proyek
-
-```text
-├── src/            # Frontend Vue 3 + Vite + TypeScript
-├── functions/api/  # Cloudflare Pages Functions (Hono API entry)
-├── server/         # Server logic & Drizzle schema
-├── drizzle/        # File migrasi database D1
-├── docs/           # Dokumen rencana eksekusi (agy-plan.md)
-├── wrangler.toml   # Konfigurasi Cloudflare Pages & D1 binding
-└── package.json
-```
+- **Database:** Cloudflare D1 (SQLite) + Drizzle ORM
+- **Zona Waktu & Mata Uang:** `Asia/Jakarta` (WIB), Rupiah (IDR)
 
 ## Menjalankan Secara Lokal
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm run db:migrate:local
+npm run dev
+```
 
-2. **Migrasi Database D1 Lokal**
-   ```bash
-   npm run db:migrate:local
-   ```
+Fullstack lokal (Cloudflare Pages + D1):
 
-3. **Jalankan Frontend (Dev Server)**
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run build
+npm run cf:dev
+```
 
-4. **Jalankan Fullstack Lokal (Cloudflare Pages + D1)**
-   ```bash
-   npm run build
-   npm run cf:dev
-   ```
+Typecheck & build:
 
-5. **Typecheck & Build**
-   ```bash
-   npm run typecheck
-   npm run build
-   ```
+```bash
+npm run typecheck
+npm run build
+```
