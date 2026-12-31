@@ -17,6 +17,11 @@ import {
   validateOrderInput,
   type OrderInput,
 } from '../../server/lib/orders'
+import {
+  getCategoryStats,
+  getDashboardStats,
+  getMonthlyStats,
+} from '../../server/lib/stats'
 
 export type Env = {
   Bindings: AuthBindings
@@ -141,6 +146,27 @@ app.post('/orders/:id/mark-billed', async (c) => {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Order tidak ditemukan.' } }, 404)
   }
   return c.json({ data: updated })
+})
+
+// Protected stats routes
+app.use('/stats/*', requireAuth)
+
+app.get('/stats/dashboard', async (c) => {
+  const year = c.req.query('year')
+  const data = await getDashboardStats(c.env.DB, year)
+  return c.json({ data })
+})
+
+app.get('/stats/monthly', async (c) => {
+  const year = c.req.query('year')
+  const data = await getMonthlyStats(c.env.DB, year)
+  return c.json({ data })
+})
+
+app.get('/stats/categories', async (c) => {
+  const year = c.req.query('year')
+  const data = await getCategoryStats(c.env.DB, year)
+  return c.json({ data })
 })
 
 export const onRequest: PagesFunction<Env['Bindings']> = (context) => {
