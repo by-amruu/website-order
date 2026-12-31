@@ -5,12 +5,16 @@
         <h2 class="text-xl font-semibold text-slate-800">Rekap Bulanan &amp; Kategori</h2>
         <p class="text-sm text-slate-500">Rekap omzet, kas diterima, dan piutang per bulan serta per kategori.</p>
       </div>
-      <div class="w-36">
-        <n-select
-          v-model:value="selectedYear"
-          :options="yearOptions"
-          @update:value="fetchAll"
-        />
+      <div class="flex items-center gap-2">
+        <n-button size="small" secondary @click="exportRecapCsv">Export CSV</n-button>
+        <n-button size="small" secondary @click="exportRecapPdf">Export PDF</n-button>
+        <div class="w-36">
+          <n-select
+            v-model:value="selectedYear"
+            :options="yearOptions"
+            @update:value="fetchAll"
+          />
+        </div>
       </div>
     </div>
 
@@ -68,8 +72,9 @@
 
 <script setup lang="ts">
 import { computed, h, onMounted, reactive, ref } from 'vue'
-import { NAlert, NDataTable, NSelect, NTabPane, NTabs, type DataTableColumns } from 'naive-ui'
+import { NAlert, NButton, NDataTable, NSelect, NTabPane, NTabs, type DataTableColumns } from 'naive-ui'
 import { formatRupiah, todayWIB } from '@/utils/orders'
+import { exportToCsv, exportToPdf } from '@/utils/export'
 
 interface MonthlyRow {
   month: string
@@ -189,6 +194,25 @@ async function fetchAll() {
   } finally {
     loading.value = false
   }
+}
+
+function exportRecapCsv() {
+  const headers = ['Bulan', 'Jumlah Order', 'Omzet', 'Kas Diterima', 'Piutang']
+  const rows = months.value.map((m) => [m.label, m.jumlahOrder, m.omzet, m.kasDiterima, m.piutang])
+  rows.push(['TOTAL TAHUN', totalTahun.jumlahOrder, totalTahun.omzet, totalTahun.kasDiterima, totalTahun.piutang])
+  exportToCsv(`rekap-bulanan-${selectedYear.value}.csv`, headers, rows)
+}
+
+function exportRecapPdf() {
+  const headers = ['Bulan', 'Jumlah Order', 'Omzet', 'Kas Diterima', 'Piutang']
+  const rows = months.value.map((m) => [
+    m.label, m.jumlahOrder, formatRupiah(m.omzet), formatRupiah(m.kasDiterima), formatRupiah(m.piutang),
+  ])
+  rows.push([
+    'TOTAL TAHUN', totalTahun.jumlahOrder, formatRupiah(totalTahun.omzet),
+    formatRupiah(totalTahun.kasDiterima), formatRupiah(totalTahun.piutang),
+  ])
+  exportToPdf(`Rekap Bulanan ${selectedYear.value}`, `Total Omzet: ${formatRupiah(totalTahun.omzet)}`, headers, rows)
 }
 
 onMounted(fetchAll)

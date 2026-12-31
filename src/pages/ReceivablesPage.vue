@@ -5,9 +5,13 @@
         <h2 class="text-xl font-semibold text-slate-800">Piutang &amp; Peringatan Tagihan</h2>
         <p class="text-sm text-slate-500">Daftar pesanan dengan sisa tagihan &gt; 0 (belum lunas).</p>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 px-4 py-2 text-right">
-        <div class="text-xs text-slate-500">Total Piutang Aktif</div>
-        <div class="text-lg font-bold text-rose-600">{{ formatRupiah(totalPiutang) }}</div>
+      <div class="flex items-center gap-2">
+        <n-button secondary @click="exportReceivablesCsv">Export CSV</n-button>
+        <n-button secondary @click="exportReceivablesPdf">Export PDF</n-button>
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-2 text-right">
+          <div class="text-xs text-slate-500">Total Piutang Aktif</div>
+          <div class="text-lg font-bold text-rose-600">{{ formatRupiah(totalPiutang) }}</div>
+        </div>
       </div>
     </div>
 
@@ -42,8 +46,10 @@ import {
   calcTotalTagihan,
   formatRupiah,
   formatTanggalID,
+  todayWIB,
   type OrderItem,
 } from '@/utils/orders'
+import { exportToCsv, exportToPdf } from '@/utils/export'
 
 const orders = ref<OrderItem[]>([])
 const loading = ref(false)
@@ -209,6 +215,24 @@ async function fetchOrders() {
   } finally {
     loading.value = false
   }
+}
+
+function exportReceivablesCsv() {
+  const headers = ['Kode', 'Klien', 'Kategori', 'Total Tagihan', 'Dibayar', 'Sisa Tagihan', 'Status Bayar', 'Terakhir Ditagih']
+  const rows = unpaidOrders.value.map((o) => [
+    o.orderCode, o.namaKlien, o.kategoriDesain, calcTotalTagihan(o), calcTotalDibayar(o),
+    calcSisaTagihan(o), calcStatusPembayaran(o), o.terakhirDitagih ?? '',
+  ])
+  exportToCsv(`piutang-${todayWIB()}.csv`, headers, rows)
+}
+
+function exportReceivablesPdf() {
+  const headers = ['Kode', 'Klien', 'Total Tagihan', 'Dibayar', 'Sisa Tagihan', 'Status Bayar', 'Terakhir Ditagih']
+  const rows = unpaidOrders.value.map((o) => [
+    o.orderCode, o.namaKlien, formatRupiah(calcTotalTagihan(o)), formatRupiah(calcTotalDibayar(o)),
+    formatRupiah(calcSisaTagihan(o)), calcStatusPembayaran(o), formatTanggalID(o.terakhirDitagih),
+  ])
+  exportToPdf('Daftar Piutang Aktif', `Total Piutang: ${formatRupiah(totalPiutang.value)}`, headers, rows)
 }
 
 onMounted(fetchOrders)

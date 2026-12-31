@@ -6,9 +6,13 @@
         <h2 class="text-xl font-semibold text-slate-800">Rekap Pesanan</h2>
         <p class="text-sm text-slate-500">Kelola pesanan desain, pembayaran, dan deadline.</p>
       </div>
-      <n-button type="primary" @click="openCreateModal">
-        + Tambah Pesanan
-      </n-button>
+      <div class="flex flex-wrap items-center gap-2">
+        <n-button secondary @click="handleExportCsv">Export CSV</n-button>
+        <n-button secondary @click="handleExportPdf">Export PDF</n-button>
+        <n-button type="primary" @click="openCreateModal">
+          + Tambah Pesanan
+        </n-button>
+      </div>
     </div>
 
     <n-alert v-if="errorMessage" type="error" closable @close="errorMessage = ''">
@@ -255,6 +259,7 @@ import {
   type StatusPembayaran,
   type StatusPengerjaan,
 } from '@/utils/orders'
+import { exportToCsv, exportToPdf } from '@/utils/export'
 
 const orders = ref<OrderItem[]>([])
 const loading = ref(false)
@@ -612,6 +617,34 @@ async function handleDelete(id: number) {
   } catch {
     errorMessage.value = 'Gagal terhubung ke server.'
   }
+}
+
+function handleExportCsv() {
+  const headers = [
+    'Kode', 'Tgl Masuk', 'Klien', 'Kategori', 'Detail Paket', 'Deadline',
+    'Status Pengerjaan', 'Harga Dasar', 'Rush Fee', 'Total Tagihan',
+    'DP Dibayar', 'Pelunasan', 'Sisa Tagihan', 'Status Bayar', 'Metode Bayar', 'Terakhir Ditagih',
+  ]
+  const rows = filteredOrders.value.map((o) => [
+    o.orderCode, o.tanggalMasuk, o.namaKlien, o.kategoriDesain, o.detailPaket, o.deadline,
+    o.statusPengerjaan, o.hargaDasar, o.tambahanRushFee, calcTotalTagihan(o),
+    o.dpDibayar, o.pelunasanDibayar, calcSisaTagihan(o), calcStatusPembayaran(o),
+    o.metodeBayar ?? '', o.terakhirDitagih ?? '',
+  ])
+  exportToCsv(`rekap-pesanan-${todayWIB()}.csv`, headers, rows)
+}
+
+function handleExportPdf() {
+  const headers = [
+    'Kode', 'Tgl Masuk', 'Klien', 'Kategori', 'Deadline', 'Pengerjaan',
+    'Total Tagihan', 'Sisa Tagihan', 'Status Bayar',
+  ]
+  const rows = filteredOrders.value.map((o) => [
+    o.orderCode, formatTanggalID(o.tanggalMasuk), o.namaKlien, o.kategoriDesain,
+    formatTanggalID(o.deadline), o.statusPengerjaan,
+    formatRupiah(calcTotalTagihan(o)), formatRupiah(calcSisaTagihan(o)), calcStatusPembayaran(o),
+  ])
+  exportToPdf('Rekap Pesanan Desain', `Dicetak pada ${formatTanggalID(todayWIB())}`, headers, rows)
 }
 
 onMounted(fetchOrders)
