@@ -1,0 +1,37 @@
+{
+  "name": "website-rekap-pembayaran",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview",
+    "cf:dev": "wrangler pages dev dist --d1=DB --local",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply rekap-pesanan-db --local"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "gsap": "^3.15.0",
+    "hono": "^5.0.7",
+    "jszip": "^3.10.2",
+    "naive-ui": "^2.45.3",
+    "pinia": "^4.0.3",
+    "vue": "^3.5.42",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "autoprefixer": "^10.6.0",
+    "drizzle-kit": "^0.31.11",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0",
+    "vue-tsc": "^3.4.5",
+    "wrangler": "^4.177.0"
+  }
+}
