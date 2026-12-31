@@ -12,6 +12,7 @@ const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: LoginPage,
+    meta: { public: true },
   },
   {
     path: '/',
@@ -29,6 +30,32 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+async function checkAuth(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'include' })
+    if (!res.ok) return false
+    const json = (await res.json()) as { data?: { authenticated?: boolean } }
+    return Boolean(json.data?.authenticated)
+  } catch {
+    return false
+  }
+}
+
+router.beforeEach(async (to) => {
+  const isPublic = Boolean(to.meta.public)
+  const authenticated = await checkAuth()
+
+  if (!isPublic && !authenticated) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  if (to.name === 'login' && authenticated) {
+    return { name: 'dashboard' }
+  }
+
+  return true
 })
 
 export default router
