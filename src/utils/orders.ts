@@ -102,7 +102,8 @@ export function calcStatusPembayaran(
   if (order.statusPengerjaan === 'Batal') return 'Batal'
   const total = calcTotalTagihan(order)
   const dibayar = calcTotalDibayar(order)
-  if (total === 0 || dibayar >= total) return 'Lunas'
+  const sisa = Math.max(0, total - dibayar)
+  if (total > 0 && sisa === 0) return 'Lunas'
   if (dibayar > 0) return 'DP'
   return 'Belum Bayar'
 }

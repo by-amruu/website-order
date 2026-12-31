@@ -59,7 +59,7 @@
         :columns="columns"
         :data="filteredOrders"
         :loading="loading"
-        :scroll-x="1280"
+        :scroll-x="1850"
         :pagination="{ pageSize: 15 }"
         size="small"
       />
@@ -244,7 +244,6 @@ import {
   calcDeadlineInfo,
   calcSisaTagihan,
   calcStatusPembayaran,
-  calcTotalDibayar,
   calcTotalTagihan,
   formatRupiah,
   formatTanggalID,
@@ -402,6 +401,20 @@ const columns: DataTableColumns<OrderItem> = [
     render: (row) => h(NTag, { size: 'small', bordered: false }, { default: () => row.statusPengerjaan }),
   },
   {
+    title: 'Harga Dasar',
+    key: 'hargaDasar',
+    width: 120,
+    align: 'right',
+    render: (row) => formatRupiah(row.hargaDasar),
+  },
+  {
+    title: 'Rush Fee',
+    key: 'tambahanRushFee',
+    width: 110,
+    align: 'right',
+    render: (row) => formatRupiah(row.tambahanRushFee),
+  },
+  {
     title: 'Total Tagihan',
     key: 'totalTagihan',
     width: 130,
@@ -409,11 +422,18 @@ const columns: DataTableColumns<OrderItem> = [
     render: (row) => formatRupiah(calcTotalTagihan(row)),
   },
   {
-    title: 'Dibayar',
-    key: 'dibayar',
-    width: 120,
+    title: 'DP Dibayar',
+    key: 'dpDibayar',
+    width: 115,
     align: 'right',
-    render: (row) => formatRupiah(calcTotalDibayar(row)),
+    render: (row) => formatRupiah(row.dpDibayar),
+  },
+  {
+    title: 'Pelunasan',
+    key: 'pelunasanDibayar',
+    width: 115,
+    align: 'right',
+    render: (row) => formatRupiah(row.pelunasanDibayar),
   },
   {
     title: 'Sisa Tagihan',
@@ -433,6 +453,12 @@ const columns: DataTableColumns<OrderItem> = [
       const status = calcStatusPembayaran(row)
       return h(NTag, { size: 'small', type: statusBayarTagType(status) }, { default: () => status })
     },
+  },
+  {
+    title: 'Metode Bayar',
+    key: 'metodeBayar',
+    width: 120,
+    render: (row) => row.metodeBayar || '-',
   },
   {
     title: 'Terakhir Ditagih',

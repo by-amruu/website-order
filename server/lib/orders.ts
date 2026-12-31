@@ -113,6 +113,16 @@ export function validateOrderInput(
     data.catatan = typeof body.catatan === 'string' && body.catatan.trim() ? body.catatan.trim() : null
   }
 
+  if (!isPartial) {
+    const totalTagihan = (data.hargaDasar ?? 0) + (data.tambahanRushFee ?? 0)
+    const totalDibayar = (data.dpDibayar ?? 0) + (data.pelunasanDibayar ?? 0)
+    if (totalDibayar > totalTagihan) {
+      return {
+        error: 'Total pembayaran (DP + Pelunasan) tidak boleh melebihi total tagihan (Harga Dasar + Rush Fee).',
+      }
+    }
+  }
+
   return { data }
 }
 
